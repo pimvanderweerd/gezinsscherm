@@ -42,7 +42,77 @@ dialog{margin:auto;background:#182538;color:var(--tekst);border:0;border-radius:
 dialog input{width:100%;margin:.3rem 0 1rem;padding:.6rem;font:inherit}
 button{font:inherit;padding:.6rem 1rem;cursor:pointer}
 #tandwiel{position:fixed;left:.3em;bottom:.2em;background:none;border:0;color:var(--zacht);opacity:.4}
-</style>
+
+/* === VISUELE VERFIJNING GEZINSSCHERM === */
+
+:root {
+  --tekst: #f4f2ec;
+  --zacht: #c5c2ba;
+  --vlak: rgba(20, 25, 30, .70);
+  --lijn: rgba(255,255,255,.17);
+}
+
+/* Informatiepanelen */
+section {
+  background: var(--vlak);
+  border: 1px solid var(--lijn);
+  border-radius: 1.05em;
+  padding: 1.1em 1.35em;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+/* Koppen */
+h2 {
+  font-size: 1.3em;
+  font-weight: 600;
+  letter-spacing: .025em;
+  margin-bottom: .45em;
+  color: var(--tekst);
+}
+
+/* Agenda en overige informatie */
+li {
+  border-top: 1px solid rgba(255,255,255,.13);
+}
+
+/* Subtielere ondersteunende tekst */
+small {
+  color: var(--zacht);
+}
+
+/* Klok */
+#tijd {
+  font-weight: 300;
+  letter-spacing: -.045em;
+}
+
+/* Datum */
+#datum {
+  font-weight: 400;
+  letter-spacing: .015em;
+}
+
+/* Minder nadrukkelijke tekstschaduw */
+#scherm {
+  text-shadow: 0 1px 5px rgba(0,0,0,.45);
+}
+
+/* Onderste informatieblokken */
+#blokken section {
+  border-color: rgba(255,255,255,.19);
+}
+
+/* Instellingenknop */
+#tandwiel {
+  transition: opacity .2s ease;
+}
+
+#tandwiel:hover {
+  opacity: 1;
+}
+
+ </style>
 </head>
 <body>
 <div class="foto aan"></div><div class="foto"></div>
