@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gezinsscherm</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap">
+<style>
+:root{color-scheme:dark;--tekst:#f4f7fb;--zacht:#c9ccd1;--lijn:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0f1012;color:var(--tekst);font-family:Inter,system-ui,sans-serif;font-size:min(1.11vw,1.78vh);overflow:hidden}
+.foto{position:fixed;inset:0;background:center/cover;opacity:0;transition:opacity 2s}
+.foto.aan{opacity:1}
+#scherm{position:relative;height:100%;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+#tijd{position:absolute;left:.3em;top:.15em;font-size:7.5em;font-weight:300;line-height:1}
+#rechtsboven{position:absolute;top:2em;right:2.2em;text-align:right}
+#datum{font-size:2.1em}
+#weer{font-size:1.6em}
+section{position:relative;padding:1.4em 1.7em;border:1px solid var(--lijn);border-radius:.9em;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 .6em 1.8em rgba(0,0,0,.25);min-height:0}
+#agendablok{position:absolute;left:1.5em;top:12.5em;bottom:1.5em;width:31em;display:flex;flex-direction:column;background:rgba(16,17,19,.66)}
+#onder{position:absolute;left:34em;right:1.5em;bottom:1.5em;display:flex;gap:1.5em;align-items:flex-end}
+#takenblok{flex:5;min-width:0;min-height:18em;background:rgba(44,46,50,.62)}
+#rest{flex:4;min-width:0;min-height:18em;background:rgba(74,77,82,.56)}
+h2{font-size:1.15em;letter-spacing:.18em;text-transform:uppercase;color:var(--zacht);margin-bottom:.9em}
+ul{padding:0}
+li{list-style:none;border-top:1px solid var(--lijn);padding:.55em 0}
+small{display:block;font-size:1em;color:var(--zacht)}
+b{display:block;font-size:1.45em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vandaag{flex:1;min-height:0;overflow:hidden;font-size:1em}
+#vandaag li{break-inside:avoid;padding:.35em 0}
+#vandaag small{font-size:1.05em}
+#vandaag b{font-size:1.65em;white-space:normal;line-height:1.2}
+#straks{display:grid;grid-template-columns:1fr 1fr;gap:1.6em;padding-top:1em}
+#straks h2{font-size:1em;margin-bottom:.5em}
+#straks b{font-size:1.1em;white-space:normal;line-height:1.25}
+#herinnering{margin-bottom:.6em;padding:.6em .8em;font-size:1.45em;font-weight:600;border-radius:.4em;background:#f2f3f5;color:#141517;text-shadow:none}
+#herinnering:empty{display:none}
+.rij{display:flex;gap:1.1em;border-top:1px solid var(--lijn);padding:.8em 0}
+.rij[hidden]{display:none}
+.icoon{font-size:2em;width:1.3em;text-align:center;flex:none;filter:grayscale(1);opacity:.85}
+.rij>div{min-width:0;flex:1}
+.groot{display:block;font-size:1.45em;font-weight:600;line-height:1.25}
+.rij:first-child{border-top:0;padding-top:0}
+#jarig li{border:0;padding:.1em 0;font-size:1.45em;font-weight:600}
+#jarig span{font-weight:400;font-size:.75em;color:var(--zacht)}
+.meer{cursor:pointer}.meer b,li.meer{text-decoration:underline}
+.taak{cursor:pointer}
+.taak b::before{content:'○ ';color:var(--zacht)}
+.taak.af b{text-decoration:line-through;opacity:.6}
+.taak.af b::before{content:'● '}
+#status{position:fixed;left:50%;top:.6em;color:var(--zacht)}
+dialog{margin:auto;background:#1d1e21;color:var(--tekst);border:0;border-radius:.8rem;padding:1.5rem;width:min(32rem,92vw);font-size:1rem}
+dialog input{width:100%;margin:.3rem 0 1rem;padding:.6rem;font:inherit}
+#dag ul{font-size:1.1rem}#dag b{white-space:normal}
+button{font:inherit;padding:.6rem 1rem;cursor:pointer}
+#tandwiel{position:fixed;left:0;bottom:0;padding:.3rem;background:none;border:0;color:var(--zacht);opacity:.4}
+</style>
+</head>
+<body>
+<div class="foto aan"></div><div class="foto"></div>
+<div id="scherm">
+ <div id="tijd"></div>
+ <div id="rechtsboven"><div id="datum"></div><div id="weer"></div></div>
+ <section id="agendablok">
+  <h2>Vandaag</h2><ul id="vandaag"></ul>
+  <div id="straks">
+   <div><h2>Morgen</h2><ul id="morgen"></ul></div>
+   <div><h2>Overmorgen</h2><ul id="overmorgen"></ul></div>
+  </div>
+ </section>
+ <div id="onder">
+  <section id="takenblok"><h2>Taken</h2><div id="herinnering" role="status"></div><ul id="taken"></ul></section>
+  <section id="rest">
+   <div class="rij"><span class="icoon">🍲</span><div><small id="etenwanneer"></small><span class="groot" id="etentekst"></span></div></div>
+   <div class="rij"><span class="icoon">🎂</span><div><small>Komende week</small><ul id="jarig"></ul></div></div>
+   <div class="rij" id="vakantie"><span class="icoon">🌴</span><div><small id="vakwanneer"></small><span class="groot" id="vaktekst"></span></div></div>
+  </section>
+ </div>
+</div>
+<canvas id="confetti" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas>
+<div id="status"></div>
+<dialog id="dag"><h2 id="dagtitel"></h2><ul id="daglijst"></ul><form method="dialog"><button>Sluiten</button></form></dialog>
+<button id="tandwiel" aria-label="Instellingen">⚙</button>
+<dialog id="instel"><form method="dialog">
+ <label>Web-app URL (eindigt op /exec)<input id="url" type="url"></label>
+ <label>Geheime sleutel<input id="sleutel" type="password"></label>
+ <button value="ok">Opslaan</button> <button value="nee">Sluiten</button> <button type="button" id="koppel">Kopieer koppellink</button>
+</form></dialog>
+<script>
+const WEBAPP = 'https://script.google.com/macros/s/AKfycbzCJ8C7VWfu9PvpC2v89VTnvC7X7voADoSx3R23Kp8q5rzCSvhQRCDA4C4Zo6laSyJ73Q/exec';
+const WISSEL_SEC = 60;   // hoe lang een foto blijft staan
+const $ = id => document.getElementById(id);
+const lees = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const zet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+function klok() {
+  const n = new Date();
+  $('tijd').textContent = n.toLocaleTimeString('nl-NL', {hour:'2-digit', minute:'2-digit'});
+  const d = n.toLocaleDateString('nl-NL', {weekday:'long', day:'numeric', month:'long'});
+  $('datum').textContent = d[0].toUpperCase() + d.slice(1);
+}
+
+function lijst(id, items, max, leeg) {
+  const ul = $(id); ul.textContent = '';
+  (items.length ? items.slice(0, max) : [{wanneer:'', titel:leeg}]).forEach(i => {
+    const li = document.createElement('li');
+    const s = document.createElement('small'), b = document.createElement('b');
+    s.textContent = i.wanneer;
+    if (i.wie) { const w = document.createElement('span'); w.textContent = ' ' + i.wie; s.append(w); }
+    b.textContent = i.titel;
+    li.append(s, b); ul.append(li);
+    if (i.klik) { li.className = 'meer'; li.tabIndex = 0; li.onclick = i.klik; li.onkeydown = e => { if (e.key === 'Enter') i.klik(); }; }
+    if (i.id) afvinkbaar(li, s, i.id);
+  });
+}
+
+// Alle afspraken van vandaag passend maken: eerst kleiner, dan twee kolommen
+function passend() {
+  const ul = $('vandaag');
+  ul.style.columns = 'auto';
+  const past = () => ul.scrollHeight <= ul.clientHeight + 1 && ul.scrollWidth <= ul.clientWidth + 1;
+  let g = 1;
+  ul.style.fontSize = g + 'em';
+  while (!past() && g > .75) ul.style.fontSize = (g -= .05) + 'em';
+  if (past()) return;
+  ul.style.columns = '2';
+  ul.style.columnFill = 'auto';
+  while (!past() && g > .3) ul.style.fontSize = (g -= .05) + 'em';
+}
+addEventListener('resize', passend);
+
+// Alle afspraken van morgen of overmorgen
+let dagTimer;
+function toonDag(titel, items) {
+  $('dagtitel').textContent = titel;
+  lijst('daglijst', items, 99, 'Niets');
+  $('dag').showModal();
+  clearTimeout(dagTimer); dagTimer = setTimeout(() => $('dag').close(), 60000);
+}
+
+// Verjaardagen: maximaal drie regels, daarna klikbaar
+function jarigen(items) {
+  const ul = $('jarig'); ul.textContent = '';
+  const regel = (naam, extra) => {
+    const li = document.createElement('li'), s = document.createElement('span');
+    li.textContent = naam; s.textContent = extra; li.append(s); ul.append(li); return li;
+  };
+  if (!items.length) regel('Geen verjaardagen', '');
+  items.slice(0, 3).forEach(j => regel(j.titel, ' · ' + j.wanneer));
+  if (items.length > 3) {
+    const li = regel('+' + (items.length - 3) + ' meer', '');
+    li.className = 'meer'; li.tabIndex = 0;
+    li.onclick = () => toonDag('Verjaardagen', items);
+    li.onkeydown = e => { if (e.key === 'Enter') li.onclick(); };
+  }
+}
+
+// Aftellen tot de eerstvolgende vakantie
+function vakantie() {
+  const v = laatste.vakantie;
+  $('vakantie').hidden = !v;
+  if (!v) return;
+  const [j, m, d] = v.datum.split('-').map(Number), n = new Date();
+  const dagen = Math.round((new Date(j, m - 1, d) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5);
+  $('vakwanneer').textContent = dagen <= 0 ? 'Nu' : 'Nog ' + dagen + (dagen === 1 ? ' dag' : ' dagen');
+  $('vaktekst').textContent = v.titel;
+}
+
+// Herinnering van zondag t/m donderdag, 18:00 tot 21:00
+function herinnering() {
+  const n = new Date();
+  const aan = location.hash === '#fiets' || (n.getDay() <= 4 && n.getHours() >= 18 && n.getHours() < 21);
+  $('herinnering').textContent = aan ? '🚲 Lauren, fiets in de oplader?' : '';
+}
+
+// Taken afvinken: 5 seconden bedenktijd, daarna naar Todoist
+const wacht = new Map();
+function afvinkbaar(li, s, id) {
+  li.className = 'taak' + (wacht.has(id) ? ' af' : '');
+  li.tabIndex = 0; li.setAttribute('role', 'button');
+  if (wacht.has(id)) s.textContent = 'tik nogmaals om terug te draaien';
+  li.onclick = () => {
+    if (wacht.has(id)) { clearTimeout(wacht.get(id)); wacht.delete(id); }
+    else wacht.set(id, setTimeout(() => stuurAf(id), 5000));
+    toon(laatste);
+  };
+  li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.click(); } };
+}
+async function stuurAf(id) {
+  let fout = '';
+  try {
+    const p = new URLSearchParams({sleutel: lees('sleutel'), actie: 'afvinken', id});
+    const d = await (await fetch((lees('url') || WEBAPP) + '?' + p)).json();
+    if (!d.ok) fout = d.fout || 'werk Scherm bij in Apps Script';
+  } catch (e) { fout = e.message; }
+  wacht.delete(id);
+  if (!fout) { laatste.taken = laatste.taken.filter(t => t.id !== id); toon(laatste); }
+  await ververs();
+  if (fout) $('status').textContent = 'Afvinken mislukt: ' + fout;
+}
+let laatste = {};
+
+function toon(d) {
+  laatste = d;
+  $('weer').textContent = d.weer || '';
+  const dagen = d.dagen || [[], [], []];
+  lijst('vandaag', dagen[0], 99, d.dagen ? 'Niets gepland' : 'Werk Scherm bij in Apps Script');
+  ['morgen', 'overmorgen'].forEach((id, i) => {
+    const a = dagen[i + 1];
+    lijst(id, a.length > 3 ? [...a.slice(0, 2), {wanneer: '', titel: '+' + (a.length - 2) + ' meer', klik: () => toonDag(id === 'morgen' ? 'Morgen' : 'Overmorgen', a)}] : a, 3, 'Niets');
+  });
+  passend();
+  lijst('taken', d.taken, 3, 'Alles gedaan');
+  const eten = (d.eten || [])[0];
+  $('etenwanneer').textContent = !eten ? 'Eten' : eten.wanneer === 'vandaag' ? 'Vanavond' : 'Eten ' + eten.wanneer;
+  $('etentekst').textContent = eten ? eten.titel : 'Nog niet bedacht';
+  jarigen(d.jarig || []);
+  vakantie();
+  feest = (d.jarig || []).some(j => j.wanneer === 'vandaag');
+  if (feest && !wasFeest) setTimeout(knal, 1500);
+  wasFeest = feest;
+}
+
+const voorbeeld = {
+  weer: '4° Bewolkt, 2° tot 6°',
+  dagen: [[{wanneer:'11:00', titel:'Wandelen met de hond'}, {wanneer:'19:30', titel:'Training'}], [{wanneer:'10:00', titel:'Tennis'}], []],
+  taken: [{wanneer:'vandaag', titel:'Hond uitlaten'}],
+  eten: [{wanneer:'vandaag', titel:'Stamppot'}],
+  jarig: [{wanneer:'over 3 dagen', titel:'Oma (74)'}]
+};
+
+async function ververs() {
+  const url = lees('url') || WEBAPP, sleutel = lees('sleutel');
+  if (!sleutel) { toon(voorbeeld); $('status').textContent = 'Voorbeelddata. Vul linksonder bij ⚙ je sleutel in'; return; }
+  try {
+    const r = await fetch(url + '?sleutel=' + encodeURIComponent(sleutel));
+    const d = await r.json();
+    if (d.fout) throw new Error(d.fout);
+    toon(d); zet('data', JSON.stringify(d));
+    $('status').textContent = (d.meldingen || []).join(' · ');
+  } catch (e) {
+    try { toon(JSON.parse(lees('data'))); } catch (x) {}
+    $('status').textContent = 'Verversen mislukt: ' + e.message;
+  }
+}
+
+// Confetti als er vandaag iemand jarig is
+const KNAL_SEC = 1800;   // om de hoeveel seconden het kanon afgaat
+var feest = false, wasFeest = false;
+let snippers = [], vorige = 0;
+function knal() {
+  if (document.hidden) return;
+  const c = $('confetti'), bezig = snippers.length > 0;
+  c.width = innerWidth; c.height = innerHeight;
+  const kleuren = ['#ffd166','#f4a3d0','#7cc4ff','#8fe0b0','#ff7b6b','#ffffff'];
+  for (let i = 0; i < 300; i++) {
+    const links = i % 2 === 0;
+    const hoek = (55 + Math.random() * 30) * Math.PI / 180;
+    const kracht = Math.sqrt(c.height) * (.5 + Math.random() * .6);
+    snippers.push({ x: links ? 0 : c.width, y: c.height,
+      vx: Math.cos(hoek) * kracht * (links ? 1 : -1), vy: -Math.sin(hoek) * kracht,
+      r: Math.random() * 6, draai: Math.random() * .3 - .15,
+      maat: 8 + Math.random() * 8, kleur: kleuren[Math.floor(Math.random() * kleuren.length)] });
+  }
+  if (!bezig) { vorige = performance.now(); requestAnimationFrame(teken); }
+}
+function teken(nu) {
+  const c = $('confetti'), g = c.getContext('2d');
+  const t = Math.min(Math.max((nu - vorige) / 16.7, 0), 3); vorige = nu;
+  g.clearRect(0, 0, c.width, c.height);
+  snippers = snippers.filter(p => p.y < c.height + 20);
+  for (const p of snippers) {
+    p.vx *= Math.pow(.985, t); p.vy = p.vy * Math.pow(.985, t) + .3 * t;
+    p.x += p.vx * t; p.y += p.vy * t; p.r += p.draai * t;
+    g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.kleur;
+    g.fillRect(-p.maat / 2, -p.maat / 4, p.maat, p.maat / 2 * Math.cos(p.r * 3)); g.restore();
+  }
+  if (snippers.length) requestAnimationFrame(teken);
+}
+setInterval(() => { if (feest) knal(); }, KNAL_SEC * 1000);
+if (location.hash === '#feest') setTimeout(knal, 800);
+
+// Foto's
+let fotos = [], nr = 0, laag = 0;
+const bestaat = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = src; });
+
+async function zoekFotos() {
+  if (location.hostname.endsWith('.github.io')) {
+    const eigenaar = location.hostname.split('.')[0];
+    const delen = location.pathname.split('/').filter(x => x && !x.endsWith('.html'));
+    const repo = delen.shift() || location.hostname;
+    const map = [...delen, 'foto'].join('/');
+    try {
+      const r = await fetch(`https://api.github.com/repos/${eigenaar}/${repo}/contents/${map}`);
+      const lijstje = await r.json();
+      if (r.ok) fotos = lijstje.filter(f => /\.(jpe?g|png|webp)$/i.test(f.name)).map(f => 'foto/' + encodeURIComponent(f.name));
+    } catch (e) {}
+  } else {
+    const gevonden = [];
+    for (let i = 1, mis = 0; mis < 3; i++) {
+      let src = '';
+      for (const ext of ['jpg', 'jpeg', 'png', 'JPG']) if (await bestaat(`foto/${i}.${ext}`)) { src = `foto/${i}.${ext}`; break; }
+      if (src) { gevonden.push(src); mis = 0; } else mis++;
+    }
+    fotos = gevonden;
+  }
+}
+
+async function wissel() {
+  if (!fotos.length) return;
+  const src = fotos[nr++ % fotos.length];
+  if (!await bestaat(src)) return;
+  const lagen = document.querySelectorAll('.foto');
+  laag = 1 - laag;
+  lagen[laag].style.backgroundImage = `url("${src}")`;
+  lagen[laag].classList.add('aan');
+  lagen[1 - laag].classList.remove('aan');
+}
+
+$('tandwiel').onclick = () => { $('url').value = lees('url') || WEBAPP; $('sleutel').value = lees('sleutel'); $('instel').showModal(); };
+$('instel').onclose = () => {
+  if ($('instel').returnValue !== 'ok') return;
+  zet('url', $('url').value.trim()); zet('sleutel', $('sleutel').value.trim()); ververs();
+};
+
+async function wakker() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { wakker(); ververs(); } });
+
+// Koppellink: zet URL en sleutel in een keer op een nieuw apparaat
+function koppelen() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const u = p.get('url'), k = p.get('sleutel');
+  if (!u || !k || !u.startsWith('https://script.google.com/')) return false;
+  zet('url', u); zet('sleutel', k);
+  history.replaceState(null, '', location.pathname);
+  return true;
+}
+addEventListener('hashchange', () => { if (koppelen()) ververs(); });
+$('koppel').onclick = async () => {
+  const link = location.href.split('#')[0] + '#' + new URLSearchParams({url: $('url').value.trim(), sleutel: $('sleutel').value.trim()});
+  try { await navigator.clipboard.writeText(link); $('koppel').textContent = 'Gekopieerd'; }
+  catch (e) { prompt('Kopieer deze link', link); }
+};
+koppelen();
+
+klok(); setInterval(klok, 1000);
+herinnering(); setInterval(herinnering, 30000);
+ververs(); setInterval(ververs, 5 * 60e3);
+zoekFotos().then(() => { wissel(); setInterval(wissel, WISSEL_SEC * 1000); });
+setInterval(zoekFotos, 60 * 60e3);
+wakker();
+</script>
+</body>
+</html>
